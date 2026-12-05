@@ -33,6 +33,8 @@ The fonts (Archivo, IBM Plex Mono) are embedded as data URIs. `file://` blocks c
 
 ## Status
 
-The interface and the rules engine are built and tested. Supabase sync is written but not yet enabled — the app is local-only until a project URL and anon key are set in `app.js`.
+The interface, the rules engine and the database are built and tested. Sessions sync to Supabase when the network is available: answers are written locally first, mirrored through the gate functions, and the sheet falls back to local mode after two failures. The second device on a session is read-only by design — the person's key never leaves their browser, so it cannot be copied to another device.
+
+Tested: 16 rule assertions in `#selftest`, 29 interface checks, 16 database-gate checks, and two devices on one session with the agent key refused.
 
 Licence: none granted. Source is public because GitHub Pages requires a public repository on a free account.
