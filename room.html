@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kill sheet — the room</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2317191B'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body.board { display: block; height: auto; min-height: 100dvh; background: var(--desk); padding: 0; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 26px 24px 60px; }
+    .board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; }
+    .board-head h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+    .board-head .meta { font-family: var(--machine); font-size: 11px; color: var(--pencil); }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-bottom: 22px; }
+    .stat { background: var(--sheet); padding: 12px 14px; }
+    .stat b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; }
+    .stat span { font-family: var(--machine); font-size: 10.5px; color: var(--pencil); }
+
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-bottom: 26px; }
+    .panel { border: 1px solid var(--rule); background: var(--sheet); padding: 12px 14px 14px; }
+    .panel h2 { margin: 0 0 8px; font-size: 11px; font-family: var(--machine); letter-spacing: .08em; text-transform: uppercase; color: var(--pencil); font-weight: 500; }
+    .bar { display: grid; grid-template-columns: 92px 1fr 30px; gap: 8px; align-items: center; font-size: 12px; padding: 3px 0; }
+    .bar .n { font-family: var(--machine); font-size: 11px; color: var(--pencil); }
+    .bar .track { height: 9px; background: var(--tint); }
+    .bar .fill { height: 9px; background: var(--ink); }
+    .bar .fill.red { background: var(--red); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .tile { border: 1px solid var(--rule); background: var(--sheet); padding: 9px 10px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; }
+    .tile .code { font-family: var(--machine); font-size: 12px; font-weight: 500; letter-spacing: .04em; }
+    .tile .gate { font-size: 11.5px; line-height: 1.3; color: var(--ink); }
+    .tile .when { font-family: var(--machine); font-size: 10px; color: var(--pencil); margin-top: auto; }
+    .tile.done { border-color: var(--ink); }
+    .tile.stuck { border-color: var(--red); }
+    .tile.stuck .gate { color: var(--red); }
+    .tile .verdict { font-family: var(--machine); font-size: 10px; letter-spacing: .03em; text-transform: uppercase; }
+    .tile .verdict.kill { color: var(--red); }
+
+    .legend { margin-top: 26px; font-family: var(--machine); font-size: 10.5px; color: var(--pencil); line-height: 1.7; }
+    .legend b { color: var(--ink); font-weight: 500; }
+
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cols { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    }
+    @media print {
+      body.board { background: #fff; }
+      .wrap { padding: 0; max-width: none; }
+      .tile, .panel, .stat { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="board">
+  <div class="wrap">
+    <div class="board-head">
+      <h1>The room</h1>
+      <span class="meta" id="meta">connecting…</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b id="s-total">—</b><span>sessions</span></div>
+      <div class="stat"><b id="s-done">—</b><span>reached a result</span></div>
+      <div class="stat"><b id="s-stuck">—</b><span>stuck over five minutes</span></div>
+      <div class="stat"><b id="s-killed">—</b><span>killed on evidence</span></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <h2>Where the room is</h2>
+        <div id="gates"></div>
+      </div>
+      <div class="panel">
+        <h2>What the room concluded</h2>
+        <div id="outcomes"></div>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <p class="legend">
+      <b>Read the top two bars, not the individual tiles.</b> A room that is mostly
+      on one gate has one teaching problem, not twenty-five. A tile turns red when a
+      session has not moved for five minutes — that is the person to walk to.
+      <br>Codes are random and contain no name. The database holds no student data.
+    </p>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var URL_ = 'https://spavtamdpbtailwctluh.supabase.co';
+    var KEY = 'sb_publishable_dJTFKMgoRdU8auXmXbR-WA_ZKXCoIi9';
+    var STALE_MIN = 5;
+
+    var GATES = {
+      S0: 'Started the sheet',
+      S1: 'Verbs proposed, not confirmed',
+      S2: 'Verbs confirmed, answering what they own',
+      S3: 'Ideas generated, none chosen',
+      S4: 'Idea chosen, not varied',
+      S5: 'Answering the five tests',
+      S6: 'Tests answered, not scored',
+      S7: 'Scored, not published',
+      S8: 'Has a result'
+    };
+
+    var OUTCOMES = [
+      'HYPOTHESIS WITH ASSUMPTIONS', 'HYPOTHESIS WITH NO ASSUMPTIONS',
+      'NOT A PLATFORM YET', 'KILLED', 'INCOMPLETE'
+    ];
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function mins(iso) {
+      var ms = Date.now() - Date.parse(iso || 0);
+      return Math.max(0, Math.round(ms / 60000));
+    }
+
+    function ago(iso) {
+      var m = mins(iso);
+      if (m < 1) return 'just now';
+      if (m === 1) return '1 min ago';
+      if (m < 60) return m + ' min ago';
+      return Math.round(m / 60) + ' h ago';
+    }
+
+    function bar(label, n, total, red) {
+      var pct = total ? Math.round((n / total) * 100) : 0;
+      return '<div class="bar"><span class="n">' + esc(label) + '</span>' +
+        '<span class="track"><span class="fill' + (red ? ' red' : '') + '" style="width:' + pct + '%"></span></span>' +
+        '<span class="n">' + n + '</span></div>';
+    }
+
+    function render(rows) {
+      var total = rows.length;
+      var done = rows.filter(function (r) { return r.state === 'S8'; }).length;
+      var stuck = rows.filter(function (r) { return r.state !== 'S8' && mins(r.updated_at) >= STALE_MIN; }).length;
+      var killed = rows.filter(function (r) { return r.data && r.data.scored && r.data.scored.verdict === 'KILLED'; }).length;
+
+      document.getElementById('s-total').textContent = total;
+      document.getElementById('s-done').textContent = done;
+      document.getElementById('s-stuck').textContent = stuck;
+      document.getElementById('s-killed').textContent = killed;
+
+      var gateHtml = '';
+      Object.keys(GATES).forEach(function (k) {
+        var n = rows.filter(function (r) { return r.state === k; }).length;
+        gateHtml += bar(k + ' · ' + GATES[k], n, total, k !== 'S8');
+      });
+      document.getElementById('gates').innerHTML = gateHtml;
+
+      var outHtml = '';
+      OUTCOMES.forEach(function (v) {
+        var n = rows.filter(function (r) { return r.data && r.data.scored && r.data.scored.verdict === v; }).length;
+        outHtml += bar(v, n, total, v === 'KILLED');
+      });
+      var unanswered = rows.filter(function (r) { return !(r.data && r.data.scored); }).length;
+      outHtml += bar('not scored yet', unanswered, total, false);
+      document.getElementById('outcomes').innerHTML = outHtml;
+
+      var tiles = rows.map(function (r) {
+        var v = r.data && r.data.scored ? r.data.scored.verdict : '';
+        var model = r.data && r.data.derived && r.data.derived.model ? r.data.derived.model : '';
+        var cls = 'tile' + (r.state === 'S8' ? ' done' : '') + (r.state !== 'S8' && mins(r.updated_at) >= STALE_MIN ? ' stuck' : '');
+        return '<div class="' + cls + '">' +
+          '<span class="code">' + esc(r.code) + '</span>' +
+          '<span class="gate">' + esc(GATES[r.state] || r.state) + '</span>' +
+          (v ? '<span class="verdict' + (v === 'KILLED' ? ' kill' : '') + '">' + esc(v) + (model ? ' · ' + esc(model) : '') + '</span>' : '') +
+          '<span class="when">' + ago(r.updated_at) + '</span>' +
+          '</div>';
+      }).join('');
+      document.getElementById('grid').innerHTML = tiles || '<p class="legend">No sessions yet.</p>';
+
+      document.getElementById('meta').textContent =
+        total + ' sessions · updated ' + new Date().toLocaleTimeString();
+    }
+
+    function load() {
+      fetch(URL_ + '/rest/v1/sessions?select=code,state,data,updated_at&order=updated_at.desc&limit=200', {
+        headers: { apikey: KEY }
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(render).catch(function (e) {
+        document.getElementById('meta').textContent = 'cannot read the room: ' + e.message;
+      });
+    }
+
+    load();
+    setInterval(load, 5000);
+  })();
+  </script>
+</body>
+</html>
