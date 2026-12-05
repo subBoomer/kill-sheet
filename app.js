@@ -667,6 +667,50 @@ function applyCandidate() {
 }
 
 /* ==================================================================
+   The agent panel · how a person connects their own assistant
+================================================================== */
+
+const MCP_URL = SUPABASE_URL + '/functions/v1/mcp';
+
+function agentSnippet() {
+  const started = Boolean(S.starting);
+  const code = started ? S.code : '(choose a starting point first)';
+  const key = S.agentKey || '(this device does not hold the agent key)';
+  const anon = SUPABASE_ANON;
+  const lines = [
+    '1. Add the server to your assistant',
+    '',
+    'claude mcp add --transport http kill-sheet ' + MCP_URL + ' --header "apikey: ' + anon + '"',
+    '',
+    'Claude Desktop, Cursor, Codex: add an HTTP MCP server named "kill-sheet"',
+    'with the URL above and the header  apikey: ' + anon,
+    '',
+    '2. Then say:',
+    '',
+    '"Use the kill-sheet tools. Session code ' + code + '. My agent key is ' + key + '.',
+    ' Call session_state first, then interpret_work with the four verbs you read from my work."',
+    '',
+    '3. Confirm in this app when it proposes.',
+    '   It cannot confirm, choose or attach evidence for you.'
+  ];
+  if (!started) {
+    lines.unshift('Pick a starting point on section 1 first: your session is created there.', '');
+  }
+  return lines.join('\n');
+}
+
+function openAgent() {
+  $('#agCode').textContent = S.starting ? S.code : 'created when you start';
+  $('#agUrl').textContent = MCP_URL;
+  $('#agAnon').textContent = SUPABASE_ANON;
+  $('#agKey').textContent = S.agentKey || 'not on this device';
+  $('#agSnippet').textContent = agentSnippet();
+  const dlg = $('#agentDlg');
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+}
+
+/* ==================================================================
    UI
 ================================================================== */
 
@@ -1066,8 +1110,26 @@ function bindStatic() {
     save();
   });
 
-  $('#copyPrompt').addEventListener('click', async () => {
-    const box = $('#promptBox');
+  $('#agentBtn').addEventListener('click', openAgent);
+  $('#agClose').addEventListener('click', () => $('#agentDlg').close());
+  $('#agCopy').addEventListener('click', async () => {
+    const text = $('#agSnippet').textContent;
+    const btn = $('#agCopy');
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = 'Copy the setup'; }, 1600);
+    } catch (e) {
+      const r = document.createRange();
+      r.selectNodeContents($('#agSnippet'));
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      btn.textContent = 'Press Ctrl+C';
+    }
+  });
+
+  $('#copyPrompt').addEventListener('click', async () => {    const box = $('#promptBox');
     const msg = $('#pasteMsg');
     try {
       await navigator.clipboard.writeText(box.value);

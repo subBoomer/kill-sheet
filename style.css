@@ -303,6 +303,59 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
 .mark.fail { background: var(--ink); border-color: var(--ink); color: #fff; }
 .mark.none { border-style: dashed; }
 
+/* ---------- the agent panel ---------- */
+.agentlink {
+  background: none;
+  border: 1px solid var(--rule);
+  padding: 3px 8px;
+  font-family: var(--machine);
+  font-size: 11px;
+  color: var(--ink);
+  letter-spacing: .02em;
+}
+.agentlink:hover { border-color: var(--ink); }
+
+.agentdlg {
+  border: 1px solid var(--ink);
+  padding: 0;
+  width: min(620px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--sheet);
+  color: var(--ink);
+}
+.agentdlg::backdrop { background: rgba(23, 25, 27, .45); }
+.agentdlg-in { padding: 18px 20px 20px; }
+.agentdlg-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
+.agentdlg-head h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.agentclose { background: none; border: 0; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; padding: 0; }
+.agentrows { margin: 0 0 12px; display: flex; flex-direction: column; }
+.agentrows > div { display: grid; grid-template-columns: 128px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--grid, #E4E5DA); align-items: baseline; }
+.agentrows > div:first-child { border-top: 0; }
+.agentrows dt { font-size: 11.5px; color: var(--pencil); }
+.agentrows dd { margin: 0; min-width: 0; }
+.agentrows code {
+  font-family: var(--machine);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  background: var(--tint);
+  padding: 2px 5px;
+  display: inline-block;
+}
+.mono { font-family: var(--machine); font-size: 10.5px; }
+.agSnippet {
+  margin: 12px 0 0;
+  padding: 11px 12px;
+  background: var(--tint);
+  border: 1px solid var(--rule);
+  font-family: var(--machine);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
 /* ---------- the handoff ---------- */
 .handoff {
   border: 1px solid var(--rule);

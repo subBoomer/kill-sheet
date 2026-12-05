@@ -19,8 +19,28 @@
         <span class="formno">Kill sheet <b>KS-2</b></span>
         <span class="ticks" id="ticks" aria-hidden="true"></span>
         <span class="step" id="stepLabel">Section 1 of 8</span>
+        <button class="agentlink" id="agentBtn" type="button">Agent</button>
         <span class="badge" id="netBadge" role="status" aria-live="polite" hidden></span>
       </header>
+
+      <dialog class="agentdlg" id="agentDlg" aria-labelledby="agTitle">
+        <div class="agentdlg-in">
+          <div class="agentdlg-head">
+            <h2 id="agTitle">Connect your agent</h2>
+            <button class="agentclose" id="agClose" type="button">Close</button>
+          </div>
+          <p class="note">Optional. The sheet works without this. If your assistant speaks MCP, it can read this session, propose verbs and ideas, and record a variation. It cannot confirm, choose or attach evidence — only you can, in this app.</p>
+          <dl class="agentrows">
+            <div><dt>Session</dt><dd><code id="agCode">—</code></dd></div>
+            <div><dt>MCP URL</dt><dd><code id="agUrl">—</code></dd></div>
+            <div><dt>Send as <span class="mono">apikey</span></dt><dd><code id="agAnon">—</code></dd></div>
+            <div><dt>Agent key</dt><dd><code id="agKey">—</code></dd></div>
+          </dl>
+          <p class="note">That key lets your agent propose. It cannot confirm anything. Do not put your own device key anywhere.</p>
+          <button class="primary" id="agCopy" type="button">Copy the setup</button>
+          <pre class="agSnippet" id="agSnippet"></pre>
+        </div>
+      </dialog>
 
       <main id="app">
 
