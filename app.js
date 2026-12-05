@@ -453,8 +453,8 @@ function confirmGate(key, userKey) {
 /* Paste the project URL and the public anon key here after the project
    is restored. The anon key is public by design; the gates are in the
    database, and the person's key is never in this file. */
-const SUPABASE_URL = '';
-const SUPABASE_ANON = '';
+const SUPABASE_URL = 'https://spavtamdpbtailwctluh.supabase.co';
+const SUPABASE_ANON = 'sb_publishable_dJTFKMgoRdU8auXmXbR-WA_ZKXCoIi9';
 
 const CONFIG = Object.assign(
   { url: SUPABASE_URL, anonKey: SUPABASE_ANON },
