@@ -1,0 +1,207 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="A form that turns one business into one platform idea, then tests it against five conditions.">
+  <title>Kill sheet KS-2 — from pipe to platform</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="desk">
+
+    <nav class="rail" id="rail" aria-label="Sections of the sheet"></nav>
+
+    <div class="sheet">
+      <header class="pagehead">
+        <span class="formno">Kill sheet <b>KS-2</b></span>
+        <span class="ticks" id="ticks" aria-hidden="true"></span>
+        <span class="step" id="stepLabel">Section 1 of 8</span>
+        <span class="badge" id="netBadge" role="status" aria-live="polite" hidden></span>
+      </header>
+
+      <main id="app">
+
+        <!-- 1 · COVER -->
+        <section class="screen active" data-screen="start">
+          <div class="s-main">
+            <h1 class="cover">From pipe<br>to platform.</h1>
+            <p class="cover-sub">A best guess, not a verdict.</p>
+            <p class="copy">Eight sections. The sheet works out one platform idea from your business, finds the one input that decides it, and tests it against five conditions.</p>
+            <div class="field">
+              <span class="label">This sheet is about</span>
+              <div class="choices">
+                <button class="opt" data-starting="business" aria-pressed="false"><span class="opt-key">A</span><span class="opt-body"><b>A business I run</b><span>Start from the work you do today.</span></span></button>
+                <button class="opt" data-starting="idea" aria-pressed="false"><span class="opt-key">B</span><span class="opt-body"><b>An idea I have</b><span>Start from what it would do.</span></span></button>
+                <button class="opt" data-starting="neither" aria-pressed="false"><span class="opt-key">C</span><span class="opt-body"><b>Neither yet</b><span>Use the business you know best.</span></span></button>
+              </div>
+            </div>
+            <button class="link" id="exampleBtn">Open the worked example</button>
+          </div>
+          <div class="s-side">
+            <p class="note">Answers stay on this device. Nothing is sent anywhere.</p>
+            <p class="note">Tested against five structural conditions on your evidence. It cannot tell you whether anyone will pay.</p>
+          </div>
+          <div class="nav"></div>
+        </section>
+
+        <!-- 2 · FOUR VERBS -->
+        <section class="screen" data-screen="verbs">
+          <div class="s-main">
+            <h2 id="verbsTitle" class="ask">Four verbs.</h2>
+            <p class="copy" id="verbsIntro">What do you actually do? Not what you sell. The work.</p>
+            <label class="field" id="conceptWrap" hidden><span class="label">Your idea, in one line</span>
+              <input id="conceptInput" autocomplete="off" placeholder="a marketplace for leftover building materials"></label>
+            <div class="verbgrid">
+              <label class="verb"><span class="verb-no">1</span><input data-verb="0" autocomplete="off" aria-label="First verb" placeholder="find"></label>
+              <label class="verb"><span class="verb-no">2</span><input data-verb="1" autocomplete="off" aria-label="Second verb" placeholder="design"></label>
+              <label class="verb"><span class="verb-no">3</span><input data-verb="2" autocomplete="off" aria-label="Third verb" placeholder="deliver"></label>
+              <label class="verb"><span class="verb-no">4</span><input data-verb="3" autocomplete="off" aria-label="Fourth verb" placeholder="invoice"></label>
+            </div>
+          </div>
+          <div class="s-side">
+            <p class="note">Example: find, design, deliver, invoice. One of these costs hours every time, and that verb is the one a platform has to remove.</p>
+          </div>
+          <div class="nav"><button class="primary" id="verbsNext" data-go="cost" disabled>Continue</button></div>
+        </section>
+
+        <!-- 3 · THE GAP -->
+        <section class="screen" data-screen="cost">
+          <div class="s-main">
+            <h2 id="costTitle" class="ask">What costs you,<br>what pays you.</h2>
+            <p class="copy" id="costlyQ">Tick the verb that costs human hours every time.</p>
+            <div class="matrix" id="verbMatrix"></div>
+            <p class="copy" id="payerQ">Now tick the verb the customer actually pays for.</p>
+          </div>
+          <div class="s-side">
+            <div class="office" id="gapLine" hidden></div>
+          </div>
+          <div class="nav">
+            <button class="ghost" data-go="verbs">Back</button>
+            <button class="primary" id="costNext" data-go="own" disabled>Continue</button>
+          </div>
+        </section>
+
+        <!-- 4 · WHAT YOU OWN -->
+        <section class="screen" data-screen="own">
+          <div class="s-main">
+            <h2 id="ownTitle" class="ask">The only honest<br>starting point.</h2>
+            <label class="field"><span class="label" id="assetLabel">What do you already own that someone would pay to use?</span>
+              <input id="assetInput" autocomplete="off" placeholder="the programme library"></label>
+            <fieldset class="field">
+              <legend id="sideLegend">Who is already on your side?</legend>
+              <div class="seg" id="sideSeg">
+                <button type="button" data-side="payer" aria-pressed="false">The side that pays</button>
+                <button type="button" data-side="worker" aria-pressed="false">The side that works</button>
+                <button type="button" data-side="both" aria-pressed="false">Both</button>
+                <button type="button" data-side="neither" aria-pressed="false">Nobody yet</button>
+              </div>
+            </fieldset>
+            <label class="field" id="sideNameWrap"><span class="label">Name them</span>
+              <input id="sideNameInput" autocomplete="off" placeholder="companies"></label>
+            <label class="field"><span class="label" id="costLabel">What does one transaction cost you? <em>optional</em></span>
+              <input id="costInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="unknown"></label>
+          </div>
+          <div class="s-side">
+            <p class="note">Not your brand, not your team. Something you paid for once and can let someone else use again. If nobody would pay to use it, it is a capability, not an asset.</p>
+          </div>
+          <div class="nav">
+            <button class="ghost" data-go="cost">Back</button>
+            <button class="primary" id="ownNext" data-go="derived" disabled>Work out the idea</button>
+          </div>
+        </section>
+
+        <!-- 5 · WHAT THE SHEET WORKS OUT -->
+        <section class="screen" data-screen="derived">
+          <div class="s-main">
+            <h2 class="ask">One idea, from your answers.</h2>
+            <p class="concept-line" id="derivedConcept" hidden></p>
+            <div class="note-box" id="changeLine" hidden></div>
+            <div class="office">
+              <div class="office-head">Office use only</div>
+              <p class="office-idea" id="derivedIdea"></p>
+              <dl class="office-rows">
+                <div><dt>Pattern</dt><dd id="derivedPattern"></dd></div>
+                <div><dt>Model</dt><dd id="derivedModel"></dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="s-side">
+            <p class="note">Seven rules and your answers. A hypothesis, not a finding. The sheet has not spoken to a customer, and it cannot.</p>
+          </div>
+          <div class="nav">
+            <button class="ghost" data-go="own">Back</button>
+            <button class="primary" id="acceptDerived">That is my business</button>
+          </div>
+        </section>
+
+        <!-- 6 · WHAT DECIDES IT -->
+        <section class="screen" data-screen="variants">
+          <div class="s-main">
+            <h2 class="ask">One input flips this.</h2>
+            <p class="copy" id="variantSentence"></p>
+            <ul class="flips" id="flipList"></ul>
+            <div class="note-box" id="loadBearingLine" hidden></div>
+          </div>
+          <div class="s-side">
+            <p class="note">Each row re-runs the rules with one answer changed. The row that changes the model is the input worth checking first, because it decides which platform you would be.</p>
+          </div>
+          <div class="nav">
+            <button class="ghost" data-go="derived">Back</button>
+            <button class="primary" data-go="tests">Run the five tests</button>
+          </div>
+        </section>
+
+        <!-- 7 · THE FIVE TESTS -->
+        <section class="screen full" data-screen="tests">
+          <div class="s-main">
+            <p class="testcount" id="testCounter">Test 1 of 5</p>
+            <h2 id="testName" class="ask">Definition</h2>
+            <div class="tests-grid">
+              <div class="tq">
+                <p class="copy" id="testQuestion"></p>
+                <p class="note" id="testHint"></p>
+                <div class="answers" id="testAnswers"></div>
+                <p class="status-line">Status <span class="mark none" id="testStatus" role="status" aria-live="polite">No evidence</span></p>
+              </div>
+              <div class="te">
+                <label class="field"><span class="label">Evidence, one sentence someone else could check</span>
+                  <textarea id="evidenceInput" rows="3" maxlength="400" placeholder="I saw it, not I think it."></textarea>
+                  <em class="counter" id="evidenceCounter">0 characters, 20 needed</em></label>
+                <label class="field"><span class="label">Where does it come from?</span>
+                  <select id="sourceSelect">
+                    <option value="none">Nothing yet</option>
+                    <option value="customer">A customer said it</option>
+                    <option value="records">My records show it</option>
+                    <option value="assumption">I assume it</option>
+                  </select></label>
+              </div>
+            </div>
+          </div>
+          <div class="nav">
+            <button class="ghost" id="prevTest">Back</button>
+            <button class="primary" id="nextTest">Next test</button>
+          </div>
+        </section>
+
+        <!-- 8 · RESULT -->
+        <section class="screen full" data-screen="result">
+          <div class="s-main">
+            <article class="card" id="resultCard"></article>
+          </div>
+          <div class="nav">
+            <button class="ghost" id="editTests">Edit tests</button>
+            <button class="ghost" id="printBtn">Print</button>
+            <button class="ghost" id="restartBtn">Start again</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <noscript><p class="note" style="padding:18px">This tool needs JavaScript. The printed kill sheet works without it.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>
