@@ -31,6 +31,32 @@ State lives in `localStorage` and the URL hash, so a refresh keeps your answers 
 | `supabase/functions/mcp/index.ts` | The MCP endpoint student agents call. Tool calls go through the same gate functions |
 | `.nojekyll` | So GitHub Pages serves the files exactly as written |
 
+## Connecting a student's agent
+
+The **Agent** button in the page header opens a panel with everything needed:
+
+- the session code
+- the MCP URL
+- the public key, sent as the `apikey` header
+- **the agent key** — per session, and the only thing that lets an agent write
+- a setup block, copied with one button:
+
+```
+claude mcp add --transport http kill-sheet \
+  https://spavtamdpbtailwctluh.supabase.co/functions/v1/mcp \
+  --header "apikey: sb_publishable_…"
+```
+
+Then the student tells their assistant the session code and agent key, and the assistant calls `session_state` first. Every write it attempts is checked by the same database functions the app uses.
+
+The agent key can propose. It cannot confirm, choose or attach evidence — those calls do not exist as tools, and the SQL refuses them anyway.
+
+Clients that do not speak HTTP MCP natively (Claude Desktop, Cursor) need a bridge such as `mcp-remote`:
+
+```
+npx -y mcp-remote <MCP URL> --header "apikey: sb_publishable_…"
+```
+
 ## Routes
 
 - `/` — the sheet
