@@ -25,9 +25,19 @@ State lives in `localStorage` and the URL hash, so a refresh keeps your answers 
 | File | What it is |
 |---|---|
 | `index.html` | The eight sections, one visible at a time |
-| `app.js` | Rules engine, state machine, storage, sync |
+| `app.js` | Rules engine, state machine, storage, sync, prompt handoff |
 | `style.css` | The interface, with the two typefaces embedded |
+| `room.html` | The facilitator's board: every session, the gate it is stuck at, the room's tally |
+| `supabase/functions/mcp/index.ts` | The MCP endpoint student agents call. Tool calls go through the same gate functions |
 | `.nojekyll` | So GitHub Pages serves the files exactly as written |
+
+## Routes
+
+- `/` — the sheet
+- `/#DEMO01` — a finished example, no typing
+- `/#selftest` — the rules engine's own 16 checks, in the page
+- `/room.html` — the facilitator board; reads every session, shows who is stuck
+- `https://spavtamdpbtailwctluh.supabase.co/functions/v1/mcp` — MCP, seven tools, no tool that can confirm or attach evidence
 
 The fonts (Archivo, IBM Plex Mono) are embedded as data URIs. `file://` blocks cross-origin font requests, so a normal `@font-face` would break opening the file by double-click.
 
