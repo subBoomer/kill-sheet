@@ -754,10 +754,10 @@ function renderSetup() {
       ? '<div class="setup-keys"><span>Session <b>' + esc(code) + '</b></span><span>Agent key <b>' + esc(key) + '</b></span></div>'
       : '') +
     '<p class="setup-lead">' + esc(def.lead) + '</p>' +
-    (hasSnippet ? '<pre class="snippet">' + esc(def.snippet(MCP_URL, SUPABASE_ANON)) + '</pre>' : '') +
-    (hasSnippet ? '<button type="button" class="ghost" data-copy="setup">Copy this</button>' : '') +
     (hasSnippet
-      ? '<p class="setup-lead">Then say: <b>“Use the kill-sheet tools. Session code ' + esc(code) + ', my agent key is ' + esc(key) + '. Call session_state first.”</b> It can propose; it cannot confirm.</p>'
+      ? '<details class="setup-more"><summary>Show the config</summary><pre class="snippet">' + esc(def.snippet(MCP_URL, SUPABASE_ANON)) + '</pre></details>' +
+        '<button type="button" class="primary setup-copy" data-copy="setup">Copy the setup</button>' +
+        '<p class="setup-lead">Then say: <b>“Session ' + esc(code) + ', agent key ' + esc(key) + '.”</b> It proposes; it cannot confirm.</p>'
       : '');
 }
 

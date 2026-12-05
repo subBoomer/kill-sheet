@@ -391,8 +391,33 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
   white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink);
 }
 .setup-body .ghost { align-self: flex-start; padding: 9px 13px; min-height: 0; font-size: 12.5px; }
+.setup-more { border-top: 1px solid var(--grid, #E4E5DA); }
+.setup-more summary {
+  padding: 8px 0; font-size: 12.5px; color: var(--pencil); cursor: pointer; list-style: none;
+  font-family: var(--machine);
+}
+.setup-more summary::-webkit-details-marker { display: none; }
+.setup-more summary::after { content: " +"; }
+.setup-more[open] summary::after { content: " –"; }
+.setup-more .snippet { margin-bottom: 10px; max-height: 190px; overflow: auto; }
+.setup-copy { align-self: flex-start; flex: 0 0 auto; min-width: 0; padding: 10px 15px; font-size: 13.5px; }
 
-/* ---------- the handoff ---------- */
+@media (max-width: 599px) {
+  .screen[data-screen="start"] .s-side { display: none; }
+  .screen[data-screen="start"] .start-note { display: block; }
+  .screen[data-screen="start"] .opt-body span { display: none; }
+  .screen[data-screen="start"] .opt { min-height: 46px; padding: 10px 12px; }
+  .screen[data-screen="start"] .cover { font-size: 31px; }
+  .screen[data-screen="start"] .cover-sub { font-size: 16px; margin-bottom: 14px; }
+  .screen[data-screen="start"] .choices { gap: 6px; margin-bottom: 12px; }
+  .setup { padding: 11px 12px 12px; margin-bottom: 14px; }
+  .setup-lead { font-size: 12.5px; line-height: 1.4; }
+  .setup-opt { display: none; }
+  .setup-more summary { padding: 6px 0; }
+  .setup-copy { padding: 9px 13px; font-size: 13px; min-height: 0; }
+  .screen[data-screen="start"] .start-note { margin-top: 6px; }
+}
+.start-note { display: none; }
 .handoff {
   border: 1px solid var(--rule);
   margin: 0 0 16px;
@@ -637,6 +662,13 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
 
 @media (max-height: 720px) {
   .screen.active { padding-top: 16px; }
+  .setup { padding: 10px 11px 11px; margin-bottom: 14px; }
+  .setup-head { margin-bottom: 7px; }
+  .tabs button { padding: 6px 8px; }
+  .setup-lead { font-size: 12.5px; }
+  .screen[data-screen="start"] .opt-body span { display: none; }
+  .screen[data-screen="start"] .opt { min-height: 46px; padding: 10px 12px; }
+  .screen[data-screen="start"] .choices { gap: 6px; margin-bottom: 12px; }
   .cover { font-size: 32px; }
   .cover-sub { font-size: 17px; margin-bottom: 14px; }
   .ask { font-size: 22px; margin-bottom: 9px; }
