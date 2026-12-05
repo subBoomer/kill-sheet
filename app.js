@@ -360,6 +360,7 @@ function blankState() {
     derived: null,
     variation: null,
     confirmed: false,
+    ideaSource: 'derived',
     testIndex: 0,
     tests: {},
     updatedAt: Date.now()
@@ -560,7 +561,10 @@ async function poll() {
     const row = rows && rows[0];
     if (!row) return;
     const ahead = stateRank(row.state) > stateRank(S.state);
-    if (S.remoteOnly || SYNC.readOnly || ahead) adopt(row);
+    const newer = Date.parse(row.updated_at || 0) >= (S.updatedAt || 0);
+    /* Only take the server's word when it is genuinely ahead of us: an agent
+       moved the row, or this device has no local copy at all. */
+    if (S.remoteOnly || SYNC.readOnly || (ahead && newer)) adopt(row);
   } catch (e) {
     SYNC.failures += 1;
     if (SYNC.failures >= 2) goLocal();
@@ -582,6 +586,84 @@ async function initSync() {
   await checkRole();
   await poll();
   startPolling();
+}
+
+/* ==================================================================
+   The handoff · a prompt out, a candidate back, nothing judged by the model
+================================================================== */
+
+const HANDOFF_PATTERNS = [
+  'open the shelf', 'rent idle capacity', 'connect your customers',
+  'expose the expertise', 'data as a service', 'agents as participants'
+];
+const HANDOFF_MODELS = ['Exchange', 'Maker', 'Experience', 'AI agent'];
+
+function handoffPrompt() {
+  const verbs = S.verbs.map(v => String(v).trim()).filter(Boolean);
+  const side = S.firstSide.kind === 'payer' ? 'the side that pays'
+    : S.firstSide.kind === 'worker' ? 'the side that does the work'
+      : S.firstSide.kind === 'both' ? 'both sides' : 'nobody yet yet';
+  return [
+    'You are helping fill in a rule-based form. Do not decide whether anything passes.',
+    '',
+    'The work, as four verbs: ' + (verbs.join(', ') || 'not given'),
+    'The verb that costs hours every time: ' + (S.costly || 'not given'),
+    'The verb the customer pays for: ' + (S.payer || 'not given'),
+    'What I already own: ' + (S.asset || 'not given'),
+    'The side I already have: ' + (S.firstSide.name || 'nobody') + ' (' + side + ')',
+    '',
+    'Propose ONE platform idea, using exactly one pattern and one model from these lists.',
+    'Patterns: ' + HANDOFF_PATTERNS.join(', ') + '.',
+    'Models: ' + HANDOFF_MODELS.join(', ') + '.',
+    '',
+    'Reply with JSON only, no prose, in exactly this shape:',
+    '{"idea": "one sentence under 120 characters", "pattern": "<one of the patterns>", "model": "<one of the models>"}'
+  ].join('\n');
+}
+
+/* Strict on input: anything the model returns is a suggestion, not a fact. */
+function parseCandidate(text) {
+  let raw;
+  try { raw = JSON.parse(String(text || '').trim()); }
+  catch (e) { return { error: 'That is not JSON. Ask for JSON only, with no prose around it.' }; }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { error: 'The answer must be one JSON object, not a list or a sentence.' };
+  }
+  const idea = typeof raw.idea === 'string' ? raw.idea.trim() : '';
+  if (idea.length < 12) return { error: 'The "idea" field is missing or too short to be a sentence.' };
+  if (idea.length > 240) return { error: 'The "idea" field is too long for one sentence.' };
+
+  const pattern = HANDOFF_PATTERNS.find(p => p === String(raw.pattern || '').trim().toLowerCase());
+  if (!pattern) return { error: 'The "pattern" must be exactly one of: ' + HANDOFF_PATTERNS.join(', ') + '.' };
+
+  const model = HANDOFF_MODELS.find(m => m === String(raw.model || '').trim());
+  if (!model) return { error: 'The "model" must be exactly one of: ' + HANDOFF_MODELS.join(', ') + '.' };
+
+  return { idea, pattern, model };
+}
+
+function applyCandidate() {
+  const box = $('#pasteMsg');
+  const parsed = parseCandidate($('#pasteBox').value);
+  if (parsed.error) {
+    box.hidden = false;
+    box.textContent = parsed.error;
+    return;
+  }
+  S.derived = {
+    costly: canonVerb(S.costly) || 'the costly verb',
+    paid: canonVerb(S.payer) || 'the paid verb',
+    idea: parsed.idea,
+    pattern: parsed.pattern,
+    model: parsed.model,
+    productised: parsed.model === 'Experience'
+  };
+  S.ideaSource = 'generated';
+  save();
+  renderDerived();
+  box.hidden = false;
+  box.textContent = 'Added, and marked generated. The rules will judge it like any other idea.';
+  $('#acceptDerived').focus();
 }
 
 /* ==================================================================
@@ -712,12 +794,24 @@ function describeChanges(prev, d) {
 }
 
 function renderDerived() {
-  S.derived = derive(S);
+  /* A rule-derived idea is recomputed from the answers. A pasted one is not:
+     it stays exactly as the person accepted it, and the rules judge it later. */
+  if (!S.ideaSource || S.ideaSource === 'derived') {
+    S.derived = derive(S);
+  }
   const concept = String(S.concept || '').trim();
   const conceptLine = $('#derivedConcept');
   conceptLine.hidden = !concept;
   if (concept) conceptLine.innerHTML = `You came with <b>${esc(concept)}</b> <span class="prov">STATED</span>`;
   $('#derivedIdea').textContent = S.derived.idea;
+
+  const tag = $('#ideaTag');
+  tag.hidden = !S.ideaSource || S.ideaSource === 'derived';
+  tag.textContent = S.ideaSource === 'generated' ? 'Generated' : 'Stated';
+  $('#acceptDerived').textContent = S.ideaSource === 'generated' ? 'Use this idea' : 'That is my business';
+
+  const prompt = $('#promptBox');
+  if (prompt) prompt.value = handoffPrompt();
 
   /* The loop, not a line: if an input moved after this was confirmed, say so. */
   const changes = describeChanges(S.snapshot, S.derived);
@@ -827,6 +921,8 @@ function renderResult() {
     ? 'unknown, so no take rate is tested'
     : `${S.costPerTxn} per transaction, so a take rate above that is a hypothesis`;
   const n = sc.weak.length;
+  const ideaProv = S.ideaSource === 'stated' ? 'Stated, from your agent'
+    : S.ideaSource === 'generated' ? 'Generated' : 'Derived';
 
   $('#resultCard').innerHTML = `
     <div class="res-head">
@@ -835,7 +931,7 @@ function renderResult() {
     </div>
 
     <div class="res-claim">
-      <div class="res-claim-head"><span class="prov">Derived</span></div>
+      <div class="res-claim-head"><span class="prov">${esc(ideaProv)}</span></div>
       <p>${esc(candidate.idea)}</p>
     </div>
 
@@ -928,14 +1024,17 @@ function bindStatic() {
 
   /* Each gate transition is mirrored after the local state is written. */
   $('#verbsNext').addEventListener('click', () => {
+    S.ideaSource = 'derived';
     mirror('interpret_ok', { p_code: S.code, p_agent_key: S.agentKey, p_verbs: S.verbs });
   });
 
   $('#costNext').addEventListener('click', () => {
+    S.ideaSource = 'derived';
     mirror('confirm_verbs', { p_code: S.code, p_key: USER_KEY, p_verbs: S.verbs, p_costly: S.costly });
   });
 
   $('#ownNext').addEventListener('click', () => {
+    S.ideaSource = 'derived';
     mirror('set_answers', {
       p_code: S.code, p_key: USER_KEY,
       p_answers: { payer: S.payer, asset: S.asset, firstSide: S.firstSide, costPerTxn: S.costPerTxn, concept: S.concept }
@@ -967,10 +1066,27 @@ function bindStatic() {
     save();
   });
 
-  $('#acceptDerived').addEventListener('click', () => {
-    const gate = confirmGate(USER_KEY, USER_KEY);
+  $('#copyPrompt').addEventListener('click', async () => {
+    const box = $('#promptBox');
+    const msg = $('#pasteMsg');
+    try {
+      await navigator.clipboard.writeText(box.value);
+      msg.hidden = false;
+      msg.textContent = 'Prompt copied. Paste it into your assistant.';
+    } catch (e) {
+      box.focus();
+      box.select();
+      msg.hidden = false;
+      msg.textContent = 'Press Ctrl+C to copy the selected prompt.';
+    }
+  });
+
+  $('#applyPaste').addEventListener('click', applyCandidate);
+
+  $('#acceptDerived').addEventListener('click', () => {    const gate = confirmGate(USER_KEY, USER_KEY);
     if (!gate.ok) { alert(gate.error); return; }
     S.confirmed = true;
+    if (S.ideaSource === 'generated') S.ideaSource = 'stated';
     S.snapshot = snapshotOf(S.derived || derive(S));
     if (!S.recheck) S.recheck = false;
     mirror('choose_candidate', { p_code: S.code, p_key: USER_KEY, p_candidate: S.derived || derive(S) });
@@ -1050,6 +1166,7 @@ function loadExample() {
     derived: null,
     variation: null,
     confirmed: false,
+    ideaSource: 'derived',
     testIndex: 0,
     tests: {}
   });

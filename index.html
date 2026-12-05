@@ -120,13 +120,26 @@
             <p class="concept-line" id="derivedConcept" hidden></p>
             <div class="note-box" id="changeLine" hidden></div>
             <div class="office">
-              <div class="office-head">Office use only</div>
+              <div class="office-head">Office use only <span class="office-tag" id="ideaTag" hidden></span></div>
               <p class="office-idea" id="derivedIdea"></p>
               <dl class="office-rows">
                 <div><dt>Pattern</dt><dd id="derivedPattern"></dd></div>
                 <div><dt>Model</dt><dd id="derivedModel"></dd></div>
               </dl>
             </div>
+            <details class="handoff" id="handoff">
+              <summary>Use your own AI instead</summary>
+              <div class="handoff-body">
+                <p class="note">This sheet never calls a model. If you want one to propose the idea, copy the prompt, paste it into your assistant, then paste its answer back. What comes back is marked <b>generated</b> until you accept it, and the rules still judge it.</p>
+                <label class="field"><span class="label">The prompt</span>
+                  <textarea id="promptBox" rows="6" readonly></textarea></label>
+                <button class="ghost" id="copyPrompt" type="button">Copy the prompt</button>
+                <label class="field"><span class="label">Its answer, as JSON</span>
+                  <textarea id="pasteBox" rows="4" placeholder='{"idea": "...", "pattern": "open the shelf", "model": "Exchange"}'></textarea></label>
+                <p class="note handoff-msg" id="pasteMsg" hidden></p>
+                <button class="primary" id="applyPaste" type="button">Use this idea</button>
+              </div>
+            </details>
           </div>
           <div class="s-side">
             <p class="note">Seven rules and your answers. A hypothesis, not a finding. The sheet has not spoken to a customer, and it cannot.</p>
