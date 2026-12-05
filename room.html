@@ -21,10 +21,10 @@
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-bottom: 26px; }
     .panel { border: 1px solid var(--rule); background: var(--sheet); padding: 12px 14px 14px; }
     .panel h2 { margin: 0 0 8px; font-size: 11px; font-family: var(--machine); letter-spacing: .08em; text-transform: uppercase; color: var(--pencil); font-weight: 500; }
-    .bar { display: grid; grid-template-columns: 92px 1fr 30px; gap: 8px; align-items: center; font-size: 12px; padding: 3px 0; }
+    .bar { display: grid; grid-template-columns: 156px 1fr 26px; gap: 10px; align-items: center; font-size: 12px; padding: 4px 0; }
     .bar .n { font-family: var(--machine); font-size: 11px; color: var(--pencil); }
-    .bar .track { height: 9px; background: var(--tint); }
-    .bar .fill { height: 9px; background: var(--ink); }
+    .bar .track { display: block; height: 9px; background: var(--tint); }
+    .bar .fill { display: block; height: 9px; background: var(--ink); }
     .bar .fill.red { background: var(--red); }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -95,6 +95,19 @@
     var KEY = 'sb_publishable_dJTFKMgoRdU8auXmXbR-WA_ZKXCoIi9';
     var STALE_MIN = 5;
 
+    var GATE_SHORT = {
+      S0: 'Started', S1: 'Verbs proposed', S2: 'Verbs confirmed', S3: 'Ideas generated',
+      S4: 'Idea chosen', S5: 'Answering tests', S6: 'Tests answered', S7: 'Scored', S8: 'Has a result'
+    };
+    var OUTCOME_SHORT = {
+      'HYPOTHESIS WITH ASSUMPTIONS': 'Hypothesis, assumed',
+      'HYPOTHESIS WITH NO ASSUMPTIONS': 'Hypothesis, none assumed',
+      'NOT A PLATFORM YET': 'Not a platform',
+      'KILLED': 'Killed',
+      'INCOMPLETE': 'Incomplete',
+      'not scored yet': 'Not scored yet'
+    };
+
     var GATES = {
       S0: 'Started the sheet',
       S1: 'Verbs proposed, not confirmed',
@@ -152,17 +165,17 @@
       var gateHtml = '';
       Object.keys(GATES).forEach(function (k) {
         var n = rows.filter(function (r) { return r.state === k; }).length;
-        gateHtml += bar(k + ' · ' + GATES[k], n, total, k !== 'S8');
+        gateHtml += bar(k + ' · ' + GATE_SHORT[k], n, total, k !== 'S8');
       });
       document.getElementById('gates').innerHTML = gateHtml;
 
       var outHtml = '';
       OUTCOMES.forEach(function (v) {
         var n = rows.filter(function (r) { return r.data && r.data.scored && r.data.scored.verdict === v; }).length;
-        outHtml += bar(v, n, total, v === 'KILLED');
+        outHtml += bar(OUTCOME_SHORT[v] || v, n, total, v === 'KILLED');
       });
       var unanswered = rows.filter(function (r) { return !(r.data && r.data.scored); }).length;
-      outHtml += bar('not scored yet', unanswered, total, false);
+      outHtml += bar('Not scored yet', unanswered, total, false);
       document.getElementById('outcomes').innerHTML = outHtml;
 
       var tiles = rows.map(function (r) {
