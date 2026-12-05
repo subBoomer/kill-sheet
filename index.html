@@ -44,14 +44,34 @@
 
       <main id="app">
 
-        <!-- 1 · COVER -->
+        <!-- 1 · CONNECT, THEN START -->
         <section class="screen active" data-screen="start">
           <div class="s-main">
             <h1 class="cover">From pipe<br>to platform.</h1>
             <p class="cover-sub">A best guess, not a verdict.</p>
-            <p class="copy">Eight sections. The sheet works out one platform idea from your business, finds the one input that decides it, and tests it against five conditions.</p>
+
+            <div class="setup">
+              <div class="setup-head">
+                <span class="setup-step">1</span>
+                <span class="setup-title">Connect your agent</span>
+                <span class="setup-opt">optional, about two minutes</span>
+              </div>
+              <div class="tabs" id="clientTabs" role="tablist" aria-label="Which agent">
+                <button type="button" role="tab" data-client="claude-code" aria-selected="true">Claude Code</button>
+                <button type="button" role="tab" data-client="desktop" aria-selected="false">Claude Desktop</button>
+                <button type="button" role="tab" data-client="cursor" aria-selected="false">Cursor</button>
+                <button type="button" role="tab" data-client="vscode" aria-selected="false">VS Code</button>
+                <button type="button" role="tab" data-client="other" aria-selected="false">Other</button>
+                <button type="button" role="tab" data-client="none" aria-selected="false">No agent</button>
+              </div>
+              <div class="setup-body" id="setupBody"></div>
+            </div>
+
             <div class="field">
-              <span class="label">This sheet is about</span>
+              <div class="setup-head">
+                <span class="setup-step">2</span>
+                <span class="setup-title">What is this sheet about</span>
+              </div>
               <div class="choices">
                 <button class="opt" data-starting="business" aria-pressed="false"><span class="opt-key">A</span><span class="opt-body"><b>A business I run</b><span>Start from the work you do today.</span></span></button>
                 <button class="opt" data-starting="idea" aria-pressed="false"><span class="opt-key">B</span><span class="opt-body"><b>An idea I have</b><span>Start from what it would do.</span></span></button>
@@ -61,7 +81,7 @@
             <button class="link" id="exampleBtn">Open the worked example</button>
           </div>
           <div class="s-side">
-            <p class="note">Answers stay on this device. Nothing is sent anywhere.</p>
+            <p class="note">Answers stay on this device. Nothing is sent anywhere until you connect an agent.</p>
             <p class="note">Tested against five structural conditions on your evidence. It cannot tell you whether anyone will pay.</p>
           </div>
           <div class="nav"></div>

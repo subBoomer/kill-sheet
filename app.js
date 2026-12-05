@@ -667,10 +667,103 @@ function applyCandidate() {
 }
 
 /* ==================================================================
-   The agent panel · how a person connects their own assistant
+   Setup on the landing screen · one block per client, no assumptions
 ================================================================== */
 
 const MCP_URL = SUPABASE_URL + '/functions/v1/mcp';
+
+const SETUP = {
+  'claude-code': {
+    lead: 'Run this in a terminal. It adds the server and the header for you, then restart the session.',
+    snippet: (u, k) => 'claude mcp add --transport http kill-sheet ' + u + ' --header "apikey: ' + k + '"'
+  },
+  desktop: {
+    lead: 'Put this in claude_desktop_config.json, then quit and reopen Claude. The bridge is what lets Desktop speak to a remote server.',
+    snippet: (u, k) => [
+      '{',
+      '  "mcpServers": {',
+      '    "kill-sheet": {',
+      '      "command": "npx",',
+      '      "args": ["-y", "mcp-remote", "' + u + '", "--header", "apikey: ' + k + '"]',
+      '    }',
+      '  }',
+      '}'
+    ].join('\n')
+  },
+  cursor: {
+    lead: 'Add this to ~/.cursor/mcp.json (or the file for this project), then reload the window.',
+    snippet: (u, k) => [
+      '{',
+      '  "mcpServers": {',
+      '    "kill-sheet": {',
+      '      "url": "' + u + '",',
+      '      "headers": { "apikey": "' + k + '" }',
+      '    }',
+      '  }',
+      '}'
+    ].join('\n')
+  },
+  vscode: {
+    lead: 'Add this to .vscode/mcp.json in the folder you have open, then start the server from the MCP panel.',
+    snippet: (u, k) => [
+      '{',
+      '  "servers": {',
+      '    "kill-sheet": {',
+      '      "type": "http",',
+      '      "url": "' + u + '",',
+      '      "headers": { "apikey": "' + k + '" }',
+      '    }',
+      '  }',
+      '}'
+    ].join('\n')
+  },
+  other: {
+    lead: 'Any client that accepts a remote HTTP MCP server and custom headers. The header is the public project key; the agent key is passed to each tool call.',
+    snippet: (u, k) => 'URL:     ' + u + '\nHeader:  apikey: ' + k
+  },
+  none: {
+    lead: 'Nothing to set up. Fill the sheet yourself. If you want an assistant later, section 5 has a prompt you can paste into any chat window and an answer to paste back.',
+    snippet: () => ''
+  }
+};
+
+let setupClient = 'claude-code';
+
+function setupKeys() {
+  const code = S.starting || S.code ? S.code : '—';
+  const key = S.agentKey ? S.agentKey : 'not on this device';
+  return { code, key };
+}
+
+function setupText() {
+  const { code, key } = setupKeys();
+  const def = SETUP[setupClient];
+  const body = def.snippet(MCP_URL, SUPABASE_ANON);
+  if (setupClient === 'none') return body;
+  return body + '\n\nSession code: ' + code + '\nAgent key:   ' + key;
+}
+
+function renderSetup() {
+  const box = $('#setupBody');
+  if (!box) return;
+  const { code, key } = setupKeys();
+  const def = SETUP[setupClient];
+  const hasSnippet = setupClient !== 'none';
+  box.innerHTML =
+    (hasSnippet
+      ? '<div class="setup-keys"><span>Session <b>' + esc(code) + '</b></span><span>Agent key <b>' + esc(key) + '</b></span></div>'
+      : '') +
+    '<p class="setup-lead">' + esc(def.lead) + '</p>' +
+    (hasSnippet ? '<pre class="snippet">' + esc(def.snippet(MCP_URL, SUPABASE_ANON)) + '</pre>' : '') +
+    (hasSnippet ? '<button type="button" class="ghost" data-copy="setup">Copy this</button>' : '') +
+    (hasSnippet
+      ? '<p class="setup-lead">Then say: <b>“Use the kill-sheet tools. Session code ' + esc(code) + ', my agent key is ' + esc(key) + '. Call session_state first.”</b> It can propose; it cannot confirm.</p>'
+      : '');
+}
+
+/* ==================================================================
+   The agent panel · how a person connects their own assistant
+================================================================== */
 
 function agentSnippet() {
   const started = Boolean(S.starting);
@@ -735,7 +828,9 @@ function show(name) {
   if (scroller) scroller.scrollTop = 0;
 }
 
-function renderStart() { /* static */ }
+function renderStart() {
+  renderSetup();
+}
 
 function renderVerbs() {
   const idea = S.starting === 'idea';
@@ -1110,8 +1205,36 @@ function bindStatic() {
     save();
   });
 
-  $('#agentBtn').addEventListener('click', openAgent);
-  $('#agClose').addEventListener('click', () => $('#agentDlg').close());
+  $('#clientTabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-client]');
+    if (!b) return;
+    setupClient = b.dataset.client;
+    $$('#clientTabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    renderSetup();
+  });
+
+  $('#setupBody').addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy]');
+    if (!b) return;
+    const text = setupText();
+    try {
+      await navigator.clipboard.writeText(text);
+      b.textContent = 'Copied';
+      setTimeout(() => { b.textContent = 'Copy this'; }, 1600);
+    } catch (err) {
+      const pre = $('#setupBody .snippet');
+      if (pre) {
+        const r = document.createRange();
+        r.selectNodeContents(pre);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+        b.textContent = 'Press Ctrl+C';
+      }
+    }
+  });
+
+  $('#agentBtn').addEventListener('click', openAgent);  $('#agClose').addEventListener('click', () => $('#agentDlg').close());
   $('#agCopy').addEventListener('click', async () => {
     const text = $('#agSnippet').textContent;
     const btn = $('#agCopy');
@@ -1375,8 +1498,19 @@ function demoState() {
   return s;
 }
 
-function boot() {
-  if ((location.hash || '').replace(/^#/, '') === 'selftest') { renderSelfTest(); return; }
+/* The session must exist before an agent can read it, so it is created on
+   open rather than when the person picks a starting point. */
+function ensureRemoteSession() {
+  if (!S || S.remoteOnly || S.demo) return;
+  mirror('create_session', {
+    p_code: S.code,
+    p_starting: S.starting || 'business',
+    p_user_key: USER_KEY,
+    p_agent_key: S.agentKey
+  });
+}
+
+function boot() {  if ((location.hash || '').replace(/^#/, '') === 'selftest') { renderSelfTest(); return; }
   if ((location.hash || '').replace(/^#/, '') === 'DEMO01') {
     S = demoState();
     USER_KEY = null;
@@ -1387,6 +1521,7 @@ function boot() {
   S = loadState();
   USER_KEY = S.remoteOnly ? null : ensureUserKey(S.code);
   bindStatic();
+  ensureRemoteSession();
   show(resumeScreen());
   initSync();
 }
