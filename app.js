@@ -472,8 +472,7 @@ const SYNC = {
   pending: 0,
   timer: null,
   readOnly: false,
-  roleKnown: false,
-  queue: Promise.resolve(),
+  roleKnown: false,  queue: Promise.resolve(),
   lastWriteOk: true
 };
 
@@ -554,6 +553,13 @@ function stateRank(st) {
 async function poll() {
   if (!SYNC.enabled || SYNC.offline || !S || !S.code) return;
   if (document.hidden || SYNC.pending > 0) return;
+  /* A forgotten tab is the only realistic way to burn the free egress:
+     ~40 KB/minute per client. Ninety minutes is twice the session. */
+  if (Date.now() - SYNC.startedAt > 90 * 60 * 1000) {
+    clearInterval(SYNC.timer);
+    badge('local', 'This tab has been open a long time. Reload to reconnect.');
+    return;
+  }
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
   try {
@@ -583,6 +589,7 @@ function adopt(row) {
 
 async function initSync() {
   if (!SYNC.enabled) return;
+  SYNC.startedAt = Date.now();
   await checkRole();
   await poll();
   startPolling();

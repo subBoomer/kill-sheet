@@ -219,7 +219,14 @@
       try { localStorage.setItem(KEY_STORE, k); } catch (e) {}
     }
 
+    var startedAt = Date.now();
+
     function load() {
+      if (Date.now() - startedAt > 3 * 60 * 60 * 1000) {
+        if (timer) { clearInterval(timer); timer = null; }
+        document.getElementById('meta').textContent = 'stopped after three hours; reload to resume';
+        return;
+      }
       var key = getKey();
       if (!key) { showKeyBar(''); return; }
       document.getElementById('keybar').hidden = true;
