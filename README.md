@@ -62,8 +62,10 @@ npx -y mcp-remote <MCP URL> --header "apikey: sb_publishable_…"
 - `/` — the sheet
 - `/#DEMO01` — a finished example, no typing
 - `/#selftest` — the rules engine's own 16 checks, in the page
-- `/room.html` — the facilitator board; reads every session, shows who is stuck
-- `https://spavtamdpbtailwctluh.supabase.co/functions/v1/mcp` — MCP, seven tools, no tool that can confirm or attach evidence
+- `/room.html` — the facilitator board; asks for the facilitator key once, then shows who is stuck
+- `https://spavtamdpbtailwctluh.supabase.co/functions/v1/mcp` — MCP, eight tools including `read_rules`, no tool that can confirm or attach evidence
+
+The `sessions` table is not readable with the publishable key. The app reads through `get_session(code)`, the room through `room_snapshot(key)`, both security-definer functions.
 
 The fonts (Archivo, IBM Plex Mono) are embedded as data URIs. `file://` blocks cross-origin font requests, so a normal `@font-face` would break opening the file by double-click.
 
