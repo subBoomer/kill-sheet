@@ -1078,7 +1078,7 @@ function renderResult() {
     <dl class="res-rows">
       <div><dt>Platform</dt><dd>${esc(candidate.pattern)}, ${esc(candidate.model)}</dd><span class="prov">Derived</span></div>
       <div><dt>First side</dt><dd>${esc(sideText())}</dd><span class="prov">Stated${verified ? ', verified' : ''}</span></div>
-      <div><dt>Constraint</dt><dd>${esc(S.costly || 'the costly verb')} drops per transaction</dd><span class="prov">${constraintProv === 'EVIDENCE' ? 'Evidence' : 'Assumed'}</span></div>
+      <div class="row-constraint"><dt>Constraint</dt><dd>${esc(S.costly || 'the costly verb')} drops per transaction</dd><span class="prov">${constraintProv === 'EVIDENCE' ? 'Evidence' : 'Assumed'}</span></div>
     </dl>
 
     <div class="res-tests">

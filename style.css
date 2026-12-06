@@ -660,7 +660,9 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
 @media (max-height: 900px) and (max-width: 640px) {
   .res-head { display: none; }
   .res-claim p { -webkit-line-clamp: 3; }
-  .res-rows dd { -webkit-line-clamp: 1; }
+  .res-rows dd { -webkit-line-clamp: 2; }
+  .row-constraint { display: none; }
+  .res-tests-head { display: none; }
   .res-tests .res-ev { display: none; }
 }
 
@@ -689,7 +691,7 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
   .res-claim-head { display: none; }
   .res-claim p { font-size: 14.5px; }
   .res-rows > div { padding: 3px 0; }
-  .res-rows dd { -webkit-line-clamp: 1; }
+  .res-rows dd { -webkit-line-clamp: 2; }
   .res-tests { padding: 9px 11px 8px; }
   .res-tests-head { display: none; }
   .res-tests li { padding: 2px 0; }
@@ -699,9 +701,9 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
   .mx-cell { min-height: 44px; }
   .mx-head span { padding: 6px 9px; }
   .matrix { margin-bottom: 12px; }
-  .verdict-block { padding: 9px 11px 10px; }
+  .verdict-block { padding: 8px 11px 9px; }
   .verdict { font-size: 12.5px; }
-  .verdict-sub { margin-bottom: 6px; }
+  .verdict-sub { margin-bottom: 5px; }
   .verdict-rows > div { padding: 3px 0; }
 }
 
