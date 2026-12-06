@@ -661,7 +661,7 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
   .res-head { display: none; }
   .res-claim p { -webkit-line-clamp: 3; }
   .res-rows dd { -webkit-line-clamp: 2; }
-  .row-constraint { display: none; }
+  .res-rows > div.row-constraint { display: none; }
   .res-tests-head { display: none; }
   .res-tests .res-ev { display: none; }
 }
