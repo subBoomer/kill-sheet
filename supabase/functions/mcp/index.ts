@@ -30,7 +30,30 @@ const obj = (properties: Record<string, unknown>, required: string[]) => ({
   additionalProperties: false,
 });
 
+const RULES = {
+  patterns: ["open the shelf", "rent idle capacity", "connect your customers", "expose the expertise", "data as a service", "agents as participants"],
+  models: ["Exchange", "Maker", "Experience", "AI agent"],
+  tests: [
+    { key: "definition", question: "Remove the founder. Does the value survive because two outside groups keep meeting?", fails: "No" },
+    { key: "core", question: "Can the core interaction be written as producer, value unit, consumer, in one line?", fails: "Incomplete" },
+    { key: "first_side", question: "Which side exists today, with evidence?", fails: "neither" },
+    { key: "leakage", question: "After the first exchange, why do they not go direct?", fails: "nothing" },
+    { key: "constraint", question: "Does it remove the verb that costs hours every time?", fails: "no" },
+  ],
+  statuses: ["PASS", "WEAK", "FAIL", "NO EVIDENCE"],
+  statusRule: "Evidence under 20 characters, or no source, gives NO EVIDENCE. A failing answer gives FAIL. A pass resting on an assumption gives WEAK. A pass resting on customer or records gives PASS.",
+  paths: ["INCOMPLETE", "NOT_PLATFORM", "NO_FIRST_SIDE", "LEAKS", "UNDEFINED", "WRONG_PROBLEM", "SURVIVES"],
+  verdicts: ["HYPOTHESIS WITH ASSUMPTIONS", "HYPOTHESIS WITH NO ASSUMPTIONS", "NOT A PLATFORM YET", "KILLED", "INCOMPLETE"],
+  rule: "The verdict is computed from the person's confirmed inputs by fixed logic. You never decide whether a test passes, and evidence is never invented: it comes from their records or a customer."
+};
+
 const TOOLS = [
+  {
+    name: "read_rules",
+    description:
+      "The sheet's fixed vocabulary and rules: six patterns, four models, five tests with the answer that fails each, the four statuses, seven paths and five verdicts. Read this before proposing anything, so you use the sheet's words rather than inventing your own.",
+    inputSchema: obj({}, []),
+  },
   {
     name: "session_state",
     description:
@@ -127,6 +150,8 @@ async function sessionRow(code: string) {
 
 async function callTool(name: string, args: Record<string, any>) {
   switch (name) {
+    case "read_rules":
+      return { ok: true, rules: RULES };
     case "session_state": {
       const row = await sessionRow(args.code);
       if (!row) return { ok: false, error: "no such session", next: "check the code with the person" };
@@ -185,7 +210,10 @@ Deno.serve(async (req) => {
         capabilities: { tools: {} },
         serverInfo: { name: "kill-sheet", version: "1.0.0" },
         instructions:
-          "This server holds one person's kill sheet. You may interpret their work, propose ideas, record a variation, draft evidence and score. You cannot confirm, choose or attach evidence: only the person, in the app, can. If a call returns blocked_by, surface it as a question.",
+          "This server holds one person's kill sheet. Call read_rules first so you use the sheet's own vocabulary. " +
+          "You may interpret their work, propose ideas, record a variation, draft evidence and ask for scoring. " +
+          "You cannot confirm, choose or attach evidence: only the person, in the app, can. " +
+          "Every call that is out of order returns blocked_by and a next step; surface that as a question to the person rather than retrying.",
       };
     }
     if (method === "notifications/initialized" || method === "notifications/cancelled") return null;

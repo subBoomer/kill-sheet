@@ -401,6 +401,10 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
 .setup-more[open] summary::after { content: " –"; }
 .setup-more .snippet { margin-bottom: 10px; max-height: 190px; overflow: auto; }
 .setup-copy { align-self: flex-start; flex: 0 0 auto; min-width: 0; padding: 10px 15px; font-size: 13.5px; }
+.setup-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.setup-check { padding: 9px 12px; font-size: 12.5px; min-height: 0; }
+.setup-skip { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--pencil); }
+.setup-skip .link { font-size: 12.5px; color: var(--ink); margin: 0; }
 
 @media (max-width: 599px) {
   .screen[data-screen="start"] .s-side { display: none; }
@@ -683,7 +687,7 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
   .res-head { display: none; }
   .res-claim { padding: 9px 11px; }
   .res-claim-head { display: none; }
-  .res-claim p { font-size: 14.5px; -webkit-line-clamp: 2; }
+  .res-claim p { font-size: 14.5px; }
   .res-rows > div { padding: 3px 0; }
   .res-rows dd { -webkit-line-clamp: 1; }
   .res-tests { padding: 9px 11px 8px; }

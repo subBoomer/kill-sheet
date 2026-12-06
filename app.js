@@ -756,7 +756,8 @@ function renderSetup() {
     '<p class="setup-lead">' + esc(def.lead) + '</p>' +
     (hasSnippet
       ? '<details class="setup-more"><summary>Show the config</summary><pre class="snippet">' + esc(def.snippet(MCP_URL, SUPABASE_ANON)) + '</pre></details>' +
-        '<button type="button" class="primary setup-copy" data-copy="setup">Copy the setup</button>' +
+        '<div class="setup-actions"><button type="button" class="primary setup-copy" data-copy="setup">Copy the setup</button>' +
+        '<button type="button" class="ghost setup-check" data-check="1">Check the connection</button></div>' +
         '<p class="setup-lead">Then say: <b>“Session ' + esc(code) + ', agent key ' + esc(key) + '.”</b> It proposes; it cannot confirm.</p>'
       : '');
 }
@@ -1214,6 +1215,18 @@ function bindStatic() {
   });
 
   $('#setupBody').addEventListener('click', async e => {
+    const chk = e.target.closest('[data-check]');
+    if (chk) {
+      chk.textContent = 'Checking…';
+      try {
+        const r = await fetch(SUPABASE_URL + '/rest/v1/sessions?code=eq.' + encodeURIComponent(S.code) + '&select=code,state', { headers: { apikey: SUPABASE_ANON } });
+        const rows = await r.json();
+        chk.textContent = rows && rows[0] ? 'Ready: session ' + rows[0].code : 'No session yet, try again in a second';
+      } catch (err) {
+        chk.textContent = 'Cannot reach the project';
+      }
+      return;
+    }
     const b = e.target.closest('[data-copy]');
     if (!b) return;
     const text = setupText();
@@ -1234,7 +1247,16 @@ function bindStatic() {
     }
   });
 
-  $('#agentBtn').addEventListener('click', openAgent);  $('#agClose').addEventListener('click', () => $('#agentDlg').close());
+  $('#skipSetup').addEventListener('click', () => {
+    const t = $('#startChoices');
+    if (!t) return;
+    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const first = t.querySelector('[data-starting]');
+    if (first) first.focus({ preventScroll: true });
+  });
+
+  $('#agentBtn').addEventListener('click', openAgent);
+  $('#agentDlg').addEventListener('close', () => $('#agentBtn').focus());  $('#agClose').addEventListener('click', () => $('#agentDlg').close());
   $('#agCopy').addEventListener('click', async () => {
     const text = $('#agSnippet').textContent;
     const btn = $('#agCopy');

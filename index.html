@@ -19,7 +19,7 @@
         <span class="formno">Kill sheet <b>KS-2</b></span>
         <span class="ticks" id="ticks" aria-hidden="true"></span>
         <span class="step" id="stepLabel">Section 1 of 8</span>
-        <button class="agentlink" id="agentBtn" type="button">Agent</button>
+        <button class="agentlink" id="agentBtn" type="button">Agent setup</button>
         <span class="badge" id="netBadge" role="status" aria-live="polite" hidden></span>
       </header>
 
@@ -65,9 +65,10 @@
                 <button type="button" role="tab" data-client="none" aria-selected="false">No agent</button>
               </div>
               <div class="setup-body" id="setupBody"></div>
+              <p class="setup-skip">No agent? <button type="button" class="link" id="skipSetup">Go to step 2</button>. The sheet works on its own, and section 5 can draft the idea in any chat window.</p>
             </div>
 
-            <div class="field">
+            <div class="field" id="startChoices">
               <div class="setup-head">
                 <span class="setup-step">2</span>
                 <span class="setup-title">What is this sheet about</span>
@@ -169,7 +170,7 @@
               </dl>
             </div>
             <details class="handoff" id="handoff">
-              <summary>Use your own AI instead</summary>
+              <summary>No agent? Draft the idea in a chat window</summary>
               <div class="handoff-body">
                 <p class="note">This sheet never calls a model. If you want one to propose the idea, copy the prompt, paste it into your assistant, then paste its answer back. What comes back is marked <b>generated</b> until you accept it, and the rules still judge it.</p>
                 <label class="field"><span class="label">The prompt</span>
