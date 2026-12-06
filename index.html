@@ -50,7 +50,7 @@
             <h1 class="cover">From pipe<br>to platform.</h1>
             <p class="cover-sub">A best guess, not a verdict.</p>
 
-            <div class="setup">
+            <div class="setup" id="stackSetup">
               <div class="setup-head">
                 <span class="setup-step">1</span>
                 <span class="setup-title">Connect your agent</span>
@@ -65,10 +65,11 @@
                 <button type="button" role="tab" data-client="none" aria-selected="false">No agent</button>
               </div>
               <div class="setup-body" id="setupBody"></div>
-              <p class="setup-skip">No agent? <button type="button" class="link" id="skipSetup">Go to step 2</button>. The sheet works on its own, and section 5 can draft the idea in any chat window.</p>
+              <p class="setup-skip">The sheet works on its own. This step only lets an assistant do the talking.</p>
+              <button class="primary setup-continue" id="setupContinue" type="button">Continue to the sheet</button>
             </div>
 
-            <div class="field" id="startChoices">
+            <div class="field" id="startChoices" hidden>
               <div class="setup-head">
                 <span class="setup-step">2</span>
                 <span class="setup-title">What is this sheet about</span>
@@ -78,6 +79,7 @@
                 <button class="opt" data-starting="idea" aria-pressed="false"><span class="opt-key">B</span><span class="opt-body"><b>An idea I have</b><span>Start from what it would do.</span></span></button>
                 <button class="opt" data-starting="neither" aria-pressed="false"><span class="opt-key">C</span><span class="opt-body"><b>Neither yet</b><span>Use the business you know best.</span></span></button>
               </div>
+              <button class="link" id="backToSetup" type="button">Back to the agent setup</button>
             </div>
             <button class="link" id="exampleBtn">Open the worked example</button>
             <p class="note start-note">Answers stay on this device until you connect an agent.</p>

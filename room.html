@@ -41,6 +41,13 @@
     .legend { margin-top: 26px; font-family: var(--machine); font-size: 10.5px; color: var(--pencil); line-height: 1.7; }
     .legend b { color: var(--ink); font-weight: 500; }
 
+    .keybar { border: 1px solid var(--ink); background: var(--sheet); padding: 18px 20px; max-width: 460px; margin: 40px 0; display: flex; flex-direction: column; gap: 10px; }
+    .keybar label { font-size: 12.5px; color: var(--pencil); }
+    .keybar input { font: 16px/1.4 var(--form); padding: 11px 12px; border: 1px solid var(--rule); background: #fff; color: var(--ink); }
+    .keybar input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+    .keybar button { background: var(--ink); color: #fff; border: 1px solid var(--ink); padding: 12px 14px; font-size: 14px; }
+    .keymsg { margin: 0; font-family: var(--machine); font-size: 11.5px; color: var(--red); }
+
     @media (max-width: 720px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
       .cols { grid-template-columns: 1fr; }
@@ -59,6 +66,13 @@
       <h1>The room</h1>
       <span class="meta" id="meta">connecting…</span>
     </div>
+
+    <form class="keybar" id="keybar" hidden>
+      <label for="fkey">Facilitator key</label>
+      <input id="fkey" type="password" autocomplete="off" placeholder="the key from the build notes">
+      <button id="fgo" type="submit">Open the board</button>
+      <p class="keymsg" id="keymsg" hidden></p>
+    </form>
 
     <div class="stats">
       <div class="stat"><b id="s-total">—</b><span>sessions</span></div>
@@ -195,19 +209,58 @@
         total + ' sessions · updated ' + new Date().toLocaleTimeString();
     }
 
+    var KEY_STORE = 'kill-sheet:room-key';
+    var timer = null;
+
+    function getKey() {
+      try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; }
+    }
+    function setKey(k) {
+      try { localStorage.setItem(KEY_STORE, k); } catch (e) {}
+    }
+
     function load() {
-      fetch(URL_ + '/rest/v1/sessions?select=code,state,data,updated_at&order=updated_at.desc&limit=200', {
-        headers: { apikey: KEY }
+      var key = getKey();
+      if (!key) { showKeyBar(''); return; }
+      document.getElementById('keybar').hidden = true;
+
+      fetch(URL_ + '/rest/v1/rpc/room_snapshot', {
+        method: 'POST',
+        headers: { apikey: KEY, 'content-type': 'application/json' },
+        body: JSON.stringify({ p_key: key })
       }).then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
-      }).then(render).catch(function (e) {
+      }).then(function (rows) {
+        if (rows && rows[0] && rows[0].error) { showKeyBar('That key was not accepted.'); return; }
+        render(rows || []);
+      }).catch(function (e) {
         document.getElementById('meta').textContent = 'cannot read the room: ' + e.message;
       });
     }
 
+    function showKeyBar(message) {
+      if (timer) { clearInterval(timer); timer = null; }
+      var bar = document.getElementById('keybar');
+      bar.hidden = false;
+      var msg = document.getElementById('keymsg');
+      msg.hidden = !message;
+      msg.textContent = message || '';
+      document.getElementById('meta').textContent = 'locked';
+      document.getElementById('fkey').focus();
+    }
+
+    document.getElementById('keybar').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = document.getElementById('fkey').value.trim();
+      if (!v) return;
+      setKey(v);
+      load();
+      if (!timer) timer = setInterval(load, 5000);
+    });
+
     load();
-    setInterval(load, 5000);
+    if (getKey()) timer = setInterval(load, 5000);
   })();
   </script>
 </body>

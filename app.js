@@ -350,6 +350,7 @@ function blankState() {
     agentKey: makeKey(),
     state: 'S0',
     starting: null,
+    stage: 'setup',
     concept: '',
     verbs: ['', '', '', ''],
     costly: '',
@@ -556,10 +557,9 @@ async function poll() {
   const a = document.activeElement;
   if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
   try {
-    const rows = await rest(`sessions?code=eq.${encodeURIComponent(S.code)}&select=code,state,data,updated_at`);
+    const row = await rpc('get_session', { p_code: S.code });
     SYNC.failures = 0;
-    const row = rows && rows[0];
-    if (!row) return;
+    if (!row || !row.code) return;
     const ahead = stateRank(row.state) > stateRank(S.state);
     const newer = Date.parse(row.updated_at || 0) >= (S.updatedAt || 0);
     /* Only take the server's word when it is genuinely ahead of us: an agent
@@ -830,7 +830,15 @@ function show(name) {
 }
 
 function renderStart() {
+  stageStart();
   renderSetup();
+}
+
+/* The cover has two jobs; showing one at a time keeps it on one screen. */
+function stageStart() {
+  const stage = S.stage === 'start' ? 'start' : 'setup';
+  $('#stackSetup').hidden = stage !== 'setup';
+  $('#startChoices').hidden = stage !== 'start';
 }
 
 function renderVerbs() {
@@ -1253,6 +1261,21 @@ function bindStatic() {
     t.scrollIntoView({ behavior: 'smooth', block: 'center' });
     const first = t.querySelector('[data-starting]');
     if (first) first.focus({ preventScroll: true });
+  });
+
+  $('#setupContinue').addEventListener('click', () => {
+    S.stage = 'start';
+    save();
+    stageStart();
+    const first = $('#startChoices [data-starting]');
+    if (first) first.focus({ preventScroll: true });
+  });
+
+  $('#backToSetup').addEventListener('click', () => {
+    S.stage = 'setup';
+    save();
+    stageStart();
+    $('#setupContinue').focus({ preventScroll: true });
   });
 
   $('#agentBtn').addEventListener('click', openAgent);

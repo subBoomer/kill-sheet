@@ -140,12 +140,8 @@ async function rpc(name: string, body: unknown) {
 }
 
 async function sessionRow(code: string) {
-  const res = await fetch(
-    SUPABASE_URL + "/rest/v1/sessions?code=eq." + encodeURIComponent(code) + "&select=code,state,data,updated_at",
-    { headers: { apikey: ANON } },
-  );
-  const rows = await res.json();
-  return rows && rows[0];
+  const r = await rpc("get_session", { p_code: code });
+  return r && r.code ? r : undefined;
 }
 
 async function callTool(name: string, args: Record<string, any>) {
