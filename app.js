@@ -1255,14 +1255,6 @@ function bindStatic() {
     }
   });
 
-  $('#skipSetup').addEventListener('click', () => {
-    const t = $('#startChoices');
-    if (!t) return;
-    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const first = t.querySelector('[data-starting]');
-    if (first) first.focus({ preventScroll: true });
-  });
-
   $('#setupContinue').addEventListener('click', () => {
     S.stage = 'start';
     save();
