@@ -382,6 +382,8 @@ function hashCode() {
   return /^[A-Z2-9]{6}$/.test(h) ? h : null;
 }
 
+let RESUMED = false;
+
 function loadState() {
   const h = hashCode();
   if (h) {
@@ -389,7 +391,7 @@ function loadState() {
       const raw = lsGet(STORE + h);
       if (raw) {
         const s = JSON.parse(raw);
-        if (s && s.code === h) return s;
+        if (s && s.code === h) { RESUMED = true; return s; }
       }
     } catch (e) { /* fall through to a remote view */ }
     /* A code with no local copy: watch that session, do not invent a new one. */
@@ -405,7 +407,7 @@ function loadState() {
       const raw = lsGet(STORE + last);
       if (raw) {
         const s = JSON.parse(raw);
-        if (s && s.code === last) return s;
+        if (s && s.code === last) { RESUMED = true; return s; }
       }
     } catch (e) { /* fall through to a new session */ }
   }
@@ -839,6 +841,10 @@ function show(name) {
 function renderStart() {
   stageStart();
   renderSetup();
+  const note = $('#resumeNote');
+  const showResume = RESUMED && !S.remoteOnly;
+  note.hidden = !showResume;
+  if (showResume) $('#resumeCode').textContent = S.code;
 }
 
 /* The cover has two jobs; showing one at a time keeps it on one screen. */
@@ -1275,6 +1281,15 @@ function bindStatic() {
     save();
     stageStart();
     $('#setupContinue').focus({ preventScroll: true });
+  });
+
+  $('#newSheet').addEventListener('click', () => {
+    S = blankState();
+    USER_KEY = ensureUserKey(S.code);
+    RESUMED = false;
+    save();
+    ensureRemoteSession();
+    show('start');
   });
 
   $('#agentBtn').addEventListener('click', openAgent);

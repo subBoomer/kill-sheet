@@ -423,6 +423,9 @@ input:focus::placeholder, textarea:focus::placeholder { color: transparent; }
   .screen[data-screen="start"] .start-note { margin-top: 6px; }
 }
 .start-note { display: none; }
+.resume-note { margin: -6px 0 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.resume-note b { font-family: var(--machine); font-size: 12px; color: var(--ink); font-weight: 500; }
+.resume-note .link { font-size: 12.5px; margin: 0; }
 .handoff {
   border: 1px solid var(--rule);
   margin: 0 0 16px;
